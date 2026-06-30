@@ -1,0 +1,7 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">NotifyBrain</string>
+    <string name="notification_listener_label">NotifyBrain 通知助手</string>
+    <string name="notification_channel_rewrites_name">NotifyBrain 重写通知</string>
+    <string name="notification_channel_rewrites_description">显示由 NotifyBrain 生成的替换通知</string>
+</resources>
