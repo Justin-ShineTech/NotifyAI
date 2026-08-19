@@ -15,6 +15,7 @@ class NewsRepository(
     private val feedUrl: String = DEFAULT_FEED_URL,
 ) {
     private val refreshMutex = Mutex()
+    private val articlePicker = NewsArticlePicker()
     private val mutableNewsState = MutableStateFlow(NewsFeedState())
     val newsState: StateFlow<NewsFeedState> = mutableNewsState.asStateFlow()
 
@@ -37,12 +38,28 @@ class NewsRepository(
         }
     }
 
-    suspend fun latestOrRefresh(): NewsArticle? {
-        val current = mutableNewsState.value.articles.firstOrNull()
-        if (current != null) {
-            return current
+    suspend fun randomOrRefresh(): NewsArticle? {
+        return refreshMutex.withLock {
+            val current = mutableNewsState.value.articles
+            if (current.isNotEmpty()) {
+                return@withLock articlePicker.next(current)
+            }
+
+            mutableNewsState.value = mutableNewsState.value.copy(isLoading = true, errorMessage = null)
+            runCatching {
+                withContext(Dispatchers.IO) {
+                    fetchArticles()
+                }
+            }.onSuccess { articles ->
+                mutableNewsState.value = NewsFeedState(articles = articles, isLoading = false)
+            }.onFailure { error ->
+                mutableNewsState.value = mutableNewsState.value.copy(
+                    isLoading = false,
+                    errorMessage = error.message ?: "新闻刷新失败",
+                )
+            }
+            articlePicker.next(mutableNewsState.value.articles)
         }
-        return refresh().firstOrNull()
     }
 
     private fun fetchArticles(): List<NewsArticle> {

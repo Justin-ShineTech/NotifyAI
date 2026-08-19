@@ -45,7 +45,7 @@ class NotifyBrainNotificationListener : NotificationListenerService() {
                 val shouldLoadNews = settings.replaceNotificationsWithNews ||
                     app.repository.requiresDynamicNews(raw)
                 val newsNotification = if (shouldLoadNews) {
-                    app.newsRepository.latestOrRefresh()?.toProcessedNotification()
+                    app.newsRepository.randomOrRefresh()?.toProcessedNotification()
                 } else {
                     null
                 }
