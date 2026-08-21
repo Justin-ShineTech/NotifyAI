@@ -1,0 +1,7 @@
+{
+  "enabled": false,
+  "apiUrl": "",
+  "bearerToken": "",
+  "connectTimeoutMs": 8000,
+  "readTimeoutMs": 8000
+}

@@ -15,6 +15,7 @@ NotifyBrain 是一个 Android/Kotlin 通知助手原型，用于监听微信、�
 - 默认首页显示实时新闻，管理入口可进入通知助手设置/历史/规则
 - 可选开启“用动态新闻替换通知”，命中通知会显示最新新闻标题和摘要
 - 规则可单独开启动态新闻替换，命中该规则时优先使用百度热搜内容
+- 可选配置服务器 API 上报，命中的原始通知会异步 POST 到远端服务
 
 ## 技术栈
 
@@ -32,6 +33,19 @@ NotifyBrain 是一个 Android/Kotlin 通知助手原型，用于监听微信、�
 3. 保持“通知监听开关”开启，并按需打开“微信监听开关”或“抖音监听开关”。
 4. “指定发件人”留空时不过滤；填写后仅拦截标题或内容包含该名称的通知。
 5. 如需把命中通知替换为新闻内容，打开“用动态新闻替换通知”。
+6. 如需上报拦截通知，编辑 `app/src/main/assets/notification_forwarding.json`：
+
+```json
+{
+  "enabled": true,
+  "apiUrl": "https://example.com/api/notifications",
+  "bearerToken": "",
+  "connectTimeoutMs": 8000,
+  "readTimeoutMs": 8000
+}
+```
+
+开启后，NotifyBrain 会把命中的原始通知异步发送为 `POST application/json`，请求体包含 `key`、`packageName`、`title`、`content`、`timestamp` 和 `forwardedAt`。`bearerToken` 留空时不会发送 `Authorization` 请求头。
 
 ## 默认规则示例
 

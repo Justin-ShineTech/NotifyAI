@@ -16,11 +16,13 @@ class NotifyBrainNotificationListener : NotificationListenerService() {
     private val serviceScope = CoroutineScope(SupervisorJob() + Dispatchers.IO)
     private lateinit var app: NotifyBrainApp
     private lateinit var notifier: NotifyBrainNotifier
+    private lateinit var notificationForwarder: NotificationForwarder
 
     override fun onCreate() {
         super.onCreate()
         app = application as NotifyBrainApp
         notifier = NotifyBrainNotifier(this)
+        notificationForwarder = app.notificationForwarder
         notifier.ensureChannels()
     }
 
@@ -38,6 +40,14 @@ class NotifyBrainNotificationListener : NotificationListenerService() {
         val raw = NotificationPayloadExtractor.extract(sbn) ?: return
         if (!NotificationFilter.shouldIntercept(raw, settings)) {
             return
+        }
+
+        serviceScope.launch {
+            runCatching {
+                notificationForwarder.forward(raw)
+            }.onFailure { error ->
+                Log.e(TAG, "Failed to forward notification", error)
+            }
         }
 
         serviceScope.launch {
